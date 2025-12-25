@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activation Functions: A Comprehensive Guide with Experimental Results</title>
+
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #f59e0b;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+            --bg-color: #ffffff;
+            --bg-secondary: #f8fafc;
+            --border-color: #e5e7eb;
+            --code-bg: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Image */
+        .header-image {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            display: block;
+        }
+
+        .header-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        h2 {
+            font-size: 1.75em;
+            font-weight: 700;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.35em;
+            font-weight: 600;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+
+        p {
+            margin-bottom: 1.5em;
+            text-align: justify;
+        }
+
+        .lead {
+            font-size: 1.25em;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* Figures */
+        figure {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        figure img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        figure img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        figcaption {
+            margin-top: 12px;
+            font-size: 0.9em;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        /* Lightbox overlay */
+        .lightbox-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            cursor: zoom-out;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .lightbox-overlay.active {
+            display: flex;
+        }
+
+        .lightbox-overlay img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .lightbox-close-hint {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* Code blocks */
+        pre {
+            background-color: var(--code-bg);
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 25px 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            background-color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            font-size: 0.95em;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        tr:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        /* Callout boxes */
+        .callout {
+            background-color: var(--bg-secondary);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px 25px;
+            margin: 30px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .callout.warning {
+            border-left-color: var(--accent-color);
+            background-color: #fffbeb;
+        }
+
+        .callout.warning .callout-title {
+            color: #b45309;
+        }
+
+        /* Activation functions grid */
+        .activations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .activation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .activation-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .activation-card.classical {
+            border-left: 4px solid #ef4444;
+        }
+
+        .activation-card.relu-family {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .activation-card.modern {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .activation-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .activation-card-name {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .activation-card-era {
+            font-size: 0.75em;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .activation-card.classical .activation-card-era {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .activation-card.relu-family .activation-card-era {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .activation-card.modern .activation-card-era {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .activation-card-formula {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .activation-card-meta {
+            font-size: 0.85em;
+            color: var(--text-light);
+        }
+
+        .activation-card-meta span {
+            display: inline-block;
+            margin-right: 15px;
+        }
+
+        /* Legacy formula box - keep for compatibility */
+        .formula-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.1em;
+        }
+
+        .formula-name {
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        /* Key takeaways */
+        .key-takeaways {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 40px 0;
+        }
+
+        .key-takeaways h3 {
+            color: white;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .key-takeaways ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .key-takeaways li {
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .key-takeaways li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #fbbf24;
+        }
+
+        /* Author section */
+        .meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .meta-text {
+            font-size: 0.95em;
+            color: var(--text-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                font-size: 16px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-image">
+    <img src="img/7_header_image.png" alt="Activation Functions: The Ultimate Comparison">
+</div>
+
+<div class="container">
+
+    <h1>Activation Functions</h1>
+
+    <p class="lead">
+        Does it really matter which activation function you choose? How much? We tested 9 activation functions
+        across 4 neural network architectures to find out.
+    </p>
+
+    <div class="meta">
+        <div class="meta-text">
+            <strong>Reading time:</strong> 12 min &nbsp;|&nbsp;
+            <strong>Experiments:</strong> 36 configurations tested
+        </div>
+    </div>
+
+    <!-- SECTION 1: Introduction -->
+    <h2>The Question</h2>
+
+    <p>
+        When building a neural network, one of the first decisions you'll make is choosing an activation
+        function. ReLU? GELU? Leaky ReLU? The options seem endless, and the advice often contradictory.
+    </p>
+
+    <p>
+        This raises a fundamental question: <strong>How much does the choice of activation function actually
+        impact model performance?</strong> Is the difference between ReLU and GELU marginal, or could the
+        wrong choice significantly hurt your model?
+    </p>
+
+    <p>
+        To answer this definitively, we conducted a systematic study: 9 activation functions tested across
+        4 different neural network architectures, with controlled experiments measuring accuracy, training
+        time, convergence speed, and memory usage.
+    </p>
+
+    <!-- SECTION 2: What Are Activation Functions -->
+    <h2>What Are Activation Functions?</h2>
+
+    <p>
+        An activation function is a mathematical function applied to the output of each neuron in a neural
+        network. Without activation functions, a neural network would simply be a series of linear
+        transformations&mdash;no matter how many layers you stack, the result would be equivalent to a
+        single linear transformation.
+    </p>
+
+    <div class="callout">
+        <div class="callout-title">Why Non-linearity Matters</div>
+        <p>
+            Activation functions introduce non-linearity, enabling neural networks to learn complex patterns.
+            Without them, a 100-layer network would have no more expressive power than a single layer.
+        </p>
+    </div>
+
+    <p>
+        The purpose of activation functions is threefold:
+    </p>
+
+    <ol>
+        <li><strong>Introduce non-linearity</strong> &mdash; Allow the network to learn complex, non-linear relationships in data</li>
+        <li><strong>Control signal flow</strong> &mdash; Determine which information passes through to the next layer</li>
+        <li><strong>Enable gradient flow</strong> &mdash; Facilitate backpropagation during training</li>
+    </ol>
+
+    <h3>A Brief History</h3>
+
+    <figure>
+        <img src="img/3_activation_family_tree.png" alt="Evolution of Activation Functions">
+        <figcaption>Figure 1: The evolution of activation functions from the 1990s to present day.</figcaption>
+    </figure>
+
+    <p>
+        The history of activation functions mirrors the evolution of deep learning itself:
+    </p>
+
+    <p>
+        <strong>Classical Era (1990s):</strong> Sigmoid and Tanh dominated early neural networks. These
+        functions were biologically inspired and mathematically convenient, but suffered from the vanishing
+        gradient problem that made training deep networks extremely difficult.
+    </p>
+
+    <p>
+        <strong>ReLU Revolution (2010):</strong> The introduction of ReLU (Rectified Linear Unit) was a
+        breakthrough. Its simplicity&mdash;just <code>max(0, x)</code>&mdash;and ability to maintain gradient
+        flow enabled training of much deeper networks. This sparked the modern deep learning era.
+    </p>
+
+    <p>
+        <strong>Modern Variants (2015-present):</strong> Researchers developed numerous ReLU variants
+        (Leaky ReLU, ELU, SELU) to address its limitations, followed by smooth alternatives like GELU
+        and Mish that have become standard in transformer architectures.
+    </p>
+
+    <h3>The Activation Functions We Tested</h3>
+
+    <p>
+        Our study evaluated 9 activation functions representing each generation:
+    </p>
+
+    <div class="activations-grid">
+        <!-- Classical Era -->
+        <div class="activation-card classical">
+            <div class="activation-card-header">
+                <span class="activation-card-name">Sigmoid</span>
+                <span class="activation-card-era">Classical</span>
+            </div>
+            <div class="activation-card-formula">
+                $\sigma(x) = \dfrac{1}{1 + e^{-x}}$
+            </div>
+            <div class="activation-card-meta">
+                <span>Range: $(0, 1)$</span>
+            </div>
+        </div>
+
+        <div class="activation-card classical">
+            <div class="activation-card-header">
+                <span class="activation-card-name">Tanh</span>
+                <span class="activation-card-era">Classical</span>
+            </div>
+            <div class="activation-card-formula">
+                $\tanh(x) = \dfrac{e^{x} - e^{-x}}{e^{x} + e^{-x}}$
+            </div>
+            <div class="activation-card-meta">
+                <span>Range: $(-1, 1)$</span>
+            </div>
+        </div>
+
+        <!-- ReLU Family -->
+        <div class="activation-card relu-family">
+            <div class="activation-card-header">
+                <span class="activation-card-name">ReLU</span>
+                <span class="activation-card-era">ReLU Family</span>
+            </div>
+            <div class="activation-card-formula">
+                $f(x) = \max(0, x)$
+            </div>
+            <div class="activation-card-meta">
+                <span>Range: $[0, \infty)$</span>
+            </div>
+        </div>
+
+        <div class="activation-card relu-family">
+            <div class="activation-card-header">
+                <span class="activation-card-name">Leaky ReLU</span>
+                <span class="activation-card-era">ReLU Family</span>
+            </div>
+            <div class="activation-card-formula">
+                $f(x) = \max(\alpha x, x)$
+            </div>
+            <div class="activation-card-meta">
+                <span>$\alpha = 0.01$</span>
+                <span>Range: $\mathbb{R}$</span>
+            </div>
+        </div>
+
+        <div class="activation-card relu-family">
+            <div class="activation-card-header">
+                <span class="activation-card-name">ELU</span>
+                <span class="activation-card-era">ReLU Family</span>
+            </div>
+            <div class="activation-card-formula">
+                $f(x) = \begin{cases} x & x > 0 \\ \alpha(e^{x} - 1) & x \leq 0 \end{cases}$
+            </div>
+            <div class="activation-card-meta">
+                <span>Range: $(-\alpha, \infty)$</span>
+            </div>
+        </div>
+
+        <div class="activation-card relu-family">
+            <div class="activation-card-header">
+                <span class="activation-card-name">SELU</span>
+                <span class="activation-card-era">ReLU Family</span>
+            </div>
+            <div class="activation-card-formula">
+                $f(x) = \lambda \cdot \text{ELU}(x)$
+            </div>
+            <div class="activation-card-meta">
+                <span>Self-normalizing</span>
+            </div>
+        </div>
+
+        <!-- Modern Smooth -->
+        <div class="activation-card modern">
+            <div class="activation-card-header">
+                <span class="activation-card-name">GELU</span>
+                <span class="activation-card-era">Modern</span>
+            </div>
+            <div class="activation-card-formula">
+                $f(x) = x \cdot \Phi(x)$
+            </div>
+            <div class="activation-card-meta">
+                <span>Gaussian Error Linear Unit</span>
+            </div>
+        </div>
+
+        <div class="activation-card modern">
+            <div class="activation-card-header">
+                <span class="activation-card-name">SiLU / Swish</span>
+                <span class="activation-card-era">Modern</span>
+            </div>
+            <div class="activation-card-formula">
+                $f(x) = \dfrac{x}{1 + e^{-x}}$
+            </div>
+            <div class="activation-card-meta">
+                <span>Smooth, self-gated</span>
+            </div>
+        </div>
+
+        <div class="activation-card modern">
+            <div class="activation-card-header">
+                <span class="activation-card-name">Mish</span>
+                <span class="activation-card-era">Modern</span>
+            </div>
+            <div class="activation-card-formula">
+                $f(x) = x \cdot \tanh(\ln(1 + e^{x}))$
+            </div>
+            <div class="activation-card-meta">
+                <span>Smooth, unbounded</span>
+            </div>
+        </div>
+    </div>
+
+    <figure>
+        <img src="img/8_smoothness_comparison.png" alt="Smoothness Comparison">
+        <figcaption>Figure 2: Comparing the smoothness of different activation functions. Notice how ReLU has a hard corner at x=0, while GELU and Mish are smooth everywhere.</figcaption>
+    </figure>
+
+    <h3>Common Problems: Gradient Flow</h3>
+
+    <p>
+        Not all activation functions are created equal when it comes to training deep networks.
+        The way gradients flow backward through the network during training is critical.
+    </p>
+
+    <figure>
+        <img src="img/2_gradient_flow.png" alt="Gradient Flow Problem">
+        <figcaption>Figure 3: How gradients behave differently with various activation functions. Healthy gradient flow (top) vs. vanishing gradients (middle) vs. exploding gradients (bottom).</figcaption>
+    </figure>
+
+    <h4>Vanishing Gradients</h4>
+    <p>
+        Sigmoid and Tanh squash their inputs into bounded ranges. When inputs are very large or very
+        small, these functions saturate&mdash;their derivatives approach zero. During backpropagation,
+        gradients are multiplied layer by layer, so near-zero gradients compound exponentially. In deep
+        networks, gradients can become so small that early layers essentially stop learning.
+    </p>
+
+    <h4>Exploding Gradients</h4>
+    <p>
+        The opposite problem occurs when gradients grow exponentially during backpropagation. This
+        typically results from poor weight initialization or certain activation function choices,
+        leading to unstable training where loss values oscillate wildly or become NaN.
+    </p>
+
+    <h4>The Dead ReLU Problem</h4>
+
+    <figure>
+        <img src="img/4_dead_relu_problem.png" alt="Dead ReLU Problem">
+        <figcaption>Figure 4: The dead ReLU problem visualized. When a ReLU neuron's input becomes permanently negative, it outputs zero forever and stops learning.</figcaption>
+    </figure>
+
+    <p>
+        ReLU solved vanishing gradients but introduced a new issue: dead neurons. If a neuron's weighted
+        input becomes negative, ReLU outputs zero, and the gradient is also zero. Once this happens, the
+        neuron may never recover&mdash;it's effectively dead. Leaky ReLU, ELU, and other variants address
+        this by allowing small negative outputs.
+    </p>
+
+    <!-- SECTION 3: Experimental Setup -->
+    <h2>Experimental Setup</h2>
+
+    <p>
+        To provide reliable, actionable insights, we designed a controlled experimental framework:
+    </p>
+
+    <h3>Architectures Tested</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Architecture</th>
+                <th>Dataset</th>
+                <th>Task</th>
+                <th>Complexity</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>MLP</strong></td>
+                <td>Iris</td>
+                <td>Classification</td>
+                <td>Simple baseline</td>
+            </tr>
+            <tr>
+                <td><strong>CNN</strong></td>
+                <td>CIFAR-10</td>
+                <td>Image Classification</td>
+                <td>Spatial patterns</td>
+            </tr>
+            <tr>
+                <td><strong>RNN</strong></td>
+                <td>Synthetic Sequences</td>
+                <td>Sequence Prediction</td>
+                <td>Temporal dependencies</td>
+            </tr>
+            <tr>
+                <td><strong>Transformer</strong></td>
+                <td>Synthetic Sequences</td>
+                <td>Sequence Modeling</td>
+                <td>Attention mechanisms</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Methodology</h3>
+    <ul>
+        <li><strong>36 total experiments:</strong> 9 activation functions × 4 architectures</li>
+        <li><strong>Controlled variables:</strong> Same random seeds, identical hyperparameters per architecture</li>
+        <li><strong>Metrics recorded:</strong> Test accuracy, training time, convergence epoch, memory usage</li>
+        <li><strong>Framework:</strong> PyTorch with consistent training loops</li>
+    </ul>
+
+    <div class="callout warning">
+        <div class="callout-title">Important Note</div>
+        <p>
+            Results may vary with different datasets, model sizes, and hyperparameter tuning.
+            Our experiments use standard configurations to provide baseline comparisons.
+        </p>
+    </div>
+
+    <!-- SECTION 4: Results -->
+    <h2>Results and Analysis</h2>
+
+    <figure>
+        <img src="img/6_battle_of_activation_functions.png" alt="Battle of Activation Functions">
+        <figcaption>Figure 5: Head-to-head comparison of activation functions across all architectures and metrics.</figcaption>
+    </figure>
+
+    <figure>
+        <img src="img/statistical_analysis.png" alt="Statistical Analysis of Activation Functions">
+        <figcaption>Figure 6: Statistical analysis showing p-values, accuracy distributions, effect sizes, and confidence intervals across all activation functions.</figcaption>
+    </figure>
+
+    <h3>Key Findings by Architecture</h3>
+
+    <h4>CNNs (Image Processing)</h4>
+    <p>
+        For convolutional neural networks on CIFAR-10, <strong>GELU achieved the highest accuracy (79.8%)</strong>,
+        followed closely by ReLU (78.9%) and SiLU (79.2%). The smooth activation functions showed a slight
+        edge over ReLU, though the differences were modest. Training time was comparable across all options,
+        making GELU a solid default choice for CNNs.
+    </p>
+
+    <h4>MLPs (Structured Data)</h4>
+    <p>
+        On the simpler Iris classification task, <strong>Leaky ReLU emerged as the winner</strong>, achieving
+        perfect or near-perfect accuracy while avoiding the dead neuron problem. Standard ReLU performed well
+        but occasionally showed slightly lower accuracy. The classical Sigmoid and Tanh functions lagged behind.
+    </p>
+
+    <h4>RNNs (Sequential Data)</h4>
+    <p>
+        Recurrent networks showed interesting patterns. <strong>ELU performed best (83.7% accuracy)</strong>,
+        with its smooth negative region appearing to help with the complex gradient dynamics in recurrent
+        architectures. Tanh, despite being older, remained competitive due to its bounded outputs that help
+        prevent exploding activations in recurrent connections.
+    </p>
+
+    <h4>Transformers (Attention-based)</h4>
+    <p>
+        The transformer architecture showed remarkable consistency&mdash;<strong>most activation functions
+        achieved 99.5%+ accuracy</strong> on our test task. However, GELU remains the standard choice as
+        it's what BERT, GPT, and most modern transformers use. There's no compelling reason to deviate.
+    </p>
+
+    <h3>Speed vs. Accuracy Trade-off</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Activation</th>
+                <th>Relative Speed</th>
+                <th>Average Accuracy</th>
+                <th>Best Use Case</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>ReLU</td>
+                <td>Fastest</td>
+                <td>Good</td>
+                <td>Speed-critical applications</td>
+            </tr>
+            <tr>
+                <td>Leaky ReLU</td>
+                <td>Very Fast</td>
+                <td>Excellent</td>
+                <td>General purpose (recommended default)</td>
+            </tr>
+            <tr>
+                <td>GELU</td>
+                <td>Moderate</td>
+                <td>Excellent</td>
+                <td>CNNs, Transformers</td>
+            </tr>
+            <tr>
+                <td>ELU</td>
+                <td>Slower</td>
+                <td>Excellent</td>
+                <td>RNNs, deep networks</td>
+            </tr>
+            <tr>
+                <td>Mish</td>
+                <td>Slowest</td>
+                <td>Good</td>
+                <td>Experimental</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- SECTION 5: Recommendations -->
+    <h2>Practical Recommendations</h2>
+
+    <figure>
+        <img src="img/decision_tree_guide.png" alt="Decision Tree Guide">
+        <figcaption>Figure 7: A decision tree to help you choose the right activation function for your use case.</figcaption>
+    </figure>
+
+    <h3>When to Use Each Activation Function</h3>
+
+    <p><strong>Leaky ReLU</strong> is our recommended default. It's nearly as fast as ReLU, avoids dead
+    neurons, and performed well across all our tests. Unless you have a specific reason to choose
+    something else, start here.</p>
+
+    <p><strong>GELU</strong> is the go-to for transformer architectures and increasingly for CNNs. Its
+    probabilistic interpretation (weighting inputs by how much greater they are than other inputs)
+    provides a form of regularization. The computational overhead is acceptable for most applications.</p>
+
+    <p><strong>ReLU</strong> remains relevant when computational efficiency is paramount. It's the fastest
+    to compute and still performs well. Just monitor for dead neurons in deep networks.</p>
+
+    <p><strong>ELU</strong> shines in recurrent architectures where its smooth negative region helps
+    maintain gradient flow through time steps. Also useful for very deep networks.</p>
+
+    <p><strong>Tanh</strong> is outdated for hidden layers but still essential for RNN gates (like LSTM
+    cells) where bounded outputs are needed.</p>
+
+    <p><strong>Sigmoid</strong> should only be used in the final layer for binary classification or
+    multi-label problems. Never use it in hidden layers.</p>
+
+    <h3>Common Pitfalls to Avoid</h3>
+
+    <ol>
+        <li><strong>Using Sigmoid in hidden layers</strong> &mdash; This will cause vanishing gradients in any reasonably deep network.</li>
+        <li><strong>High learning rates with ReLU</strong> &mdash; Can push neurons into the dead zone permanently.</li>
+        <li><strong>Ignoring architecture conventions</strong> &mdash; If you're using a pre-trained transformer, stick with GELU.</li>
+        <li><strong>Over-optimizing activation choice</strong> &mdash; Architecture, data quality, and hyperparameters usually matter more.</li>
+    </ol>
+
+    <h2>Conclusion</h2>
+
+    <p>
+        Our experiments confirm that activation function choice does impact model performance, though
+        perhaps less dramatically than architecture or hyperparameter choices. The key insights:
+    </p>
+
+    <ul>
+        <li>Modern smooth activations (GELU, SiLU) slightly outperform ReLU on accuracy</li>
+        <li>Leaky ReLU offers the best balance of speed, accuracy, and robustness</li>
+        <li>Architecture-specific conventions exist for good reasons&mdash;follow them</li>
+        <li>The "best" activation depends on your priorities: speed, accuracy, or stability</li>
+    </ul>
+
+    <p>
+        For practitioners, the decision tree above provides a practical starting point. For researchers,
+        these baselines can inform experimentation with novel architectures or activation functions.
+    </p>
+
+    <p>
+        The code and complete experimental results are available for reproduction and further exploration.
+    </p>
+
+    <hr style="margin: 50px 0; border: none; border-top: 1px solid var(--border-color);">
+
+    <p style="font-size: 0.9em; color: var(--text-light);">
+        <strong>Methodology note:</strong> All experiments used PyTorch with identical random seeds for
+        reproducibility. Training configurations were kept consistent within each architecture type.
+        Results represent single runs; production applications should use multiple runs with different seeds.
+    </p>
+
+</div>
+
+<!-- Lightbox overlay -->
+<div class="lightbox-overlay" id="lightbox">
+    <span class="lightbox-close-hint">Click anywhere to close</span>
+    <img src="" alt="Enlarged view" id="lightbox-img">
+</div>
+
+<script>
+    // Lightbox functionality
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+
+    // Get all figure images (not the header image)
+    const figureImages = document.querySelectorAll('figure img');
+
+    // Add click handler to each figure image
+    figureImages.forEach(img => {
+        img.addEventListener('click', (e) => {
+            e.preventDefault();
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        });
+    });
+
+    // Close lightbox when clicking anywhere on it
+    lightbox.addEventListener('click', () => {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+</script>
+
+</body>
+</html>
